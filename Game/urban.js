@@ -209,7 +209,7 @@ function townHouseRoof(batch, ring, h, colour, historic) {
   for(const p of [base[0],base[3],left,base[1],right,base[2]])batch.add(p,[0,0],gable);
 }
 
-function buildBlock(items, materials) {
+export function buildBlock(items, materials) {
   const group=new THREE.Group();
   const parts={facade:new Faces(),courtyard:new Faces(),shops:new Faces(),roof:new Faces()};
   for (const {row,profile,seed} of items) {
@@ -278,8 +278,8 @@ function buildBlock(items, materials) {
   return group;
 }
 
-export function neighbourhoods(scene, customIds) {
-  const grid=new Map(), loaded=new Map(),materials=makeMaterials();
+export function buildingCells(customIds) {
+  const grid=new Map();
   const keyFor=(x,z)=>Math.floor(x/GRID)+','+Math.floor(z/GRID);
   const helpers=new Map();
   for (const row of world.buildings) {
@@ -297,6 +297,12 @@ export function neighbourhoods(scene, customIds) {
     for(let x=i-1;x<=i+1;x++)for(let z=j-1;z<=j+1;z++)nearby.push(...(helpers.get(x+','+z)||[]));
     for(const item of items)item.profile=profileOf(item.row,item.bounds,item.seed,nearby);
   }
+  return grid;
+}
+
+export function neighbourhoods(scene, customIds) {
+  const grid=buildingCells(customIds),loaded=new Map(),materials=makeMaterials();
+  const keyFor=(x,z)=>Math.floor(x/GRID)+','+Math.floor(z/GRID);
   let lastCell=null;
   function refresh(x,z) {
     const cell=keyFor(x,z);

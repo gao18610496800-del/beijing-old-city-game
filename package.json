@@ -6,6 +6,8 @@
   },
   "scripts": {
     "build": "node Game/build.mjs",
-    "test": "npm run build && cd Game && node contact-test.mjs && node traffic-test.mjs"
+    "test": "npm run build && cd Game && node contact-test.mjs && node traffic-test.mjs",
+    "city": "node Tools/export-city.mjs && node Tools/check-city.mjs",
+    "verify": "npm test && npm run city"
   }
 }
