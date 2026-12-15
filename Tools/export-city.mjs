@@ -142,7 +142,7 @@ function visit(index,parent){
     for(let j=0;j<index.count;j++){
       const i=index.read(j);
       const v=new Vector3(position.read(i,0),position.read(i,1),position.read(i,2)).applyMatrix4(matrix);
-      bounds.expandByPoint(v);list.push(v.z,v.x,v.y,0,0);
+      bounds.expandByPoint(v);list.push(v.z,-v.x,v.y,0,0);
     }
   }
   for(const child of n.children||[])visit(child,matrix);
@@ -150,7 +150,7 @@ function visit(index,parent){
 for(const node of gltf.scenes[gltf.scene||0].nodes)visit(node,new Matrix4());
 const center=bounds.getCenter(new Vector3()),scale=454/(bounds.max.z-bounds.min.z);
 for(const list of car)if(list)for(let i=0;i<list.length;i+=5) {
-  list[i]=(list[i]-center.z)*scale;list[i+1]=(list[i+1]-center.x)*scale;list[i+2]=(list[i+2]-bounds.min.y)*scale;
+  list[i]=(list[i]-center.z)*scale;list[i+1]=(list[i+1]+center.x)*scale;list[i+2]=(list[i+2]-bounds.min.y)*scale;
 }
 const carTriangles=pack('player',car);
 const trip=step=>{const state={step};game.startTrip(state);return game.tripRoute(state).map(cm);};

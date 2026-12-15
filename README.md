@@ -23,6 +23,10 @@ npm run verify
 
 单独运行 `npm test` 可构建五章浏览器版并检查碰撞、行人与交通。运行 `npm run city` 将当前离线资产转为虚幻引擎工程使用的厘米制网格，并验证分块、车辆长度、建筑数据、起点、交接路线和剧情图。Unreal/Content/CityData 是自动生成目录，不提交到 Git。网格转换通过不代表 UE5 已编译。
 
+## 虚幻引擎迁移
+
+[UE5 工程和开发说明](Unreal/README.md) 包含驾驶、城市网格、任务分支和存档接入代码。云端构建包 Beijing-UE-source 含预生成数据。GitHub Actions 运行 C++ 读取器测试，不包含 Unreal Editor，不能据此判断 UE 工程已经编译或能直接运行。
+
 ## 来源及使用范围
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 ODbL 1.0 许可。补充轮廓来自 [Overture Maps](https://docs.overturemaps.org/attribution/) 和 [建筑数据集](https://doi.org/10.5281/zenodo.8174931)，来源、快照和分项许可见 street-release/city-data.js。Car Concept 由 Eric Chadwick 创作，© 2024 Darmstadt Graphics Group GmbH，CC BY 4.0，已调整外观和车身变形。Microsoft Rocketbox 角色和动作使用 MIT 许可。完整声明随构建输出。仓库公开供查看和协作，第三方资产分别遵守其许可。

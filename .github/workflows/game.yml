@@ -21,6 +21,18 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - name: Build browser game and run vehicle, city and story tests
         run: npm run verify
+      - name: Compile and exercise the shared Unreal city reader
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror Tools/test-reader.cpp -o /tmp/beijing-reader
+          /tmp/beijing-reader Unreal/Content/CityData
+      - name: Archive generated UE project and data, without the engine
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Beijing-UE-source
+          path: Unreal/
+          retention-days: 3
+          if-no-files-found: error
       - name: Archive tested game
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
