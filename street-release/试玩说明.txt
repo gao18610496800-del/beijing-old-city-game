@@ -1,0 +1,59 @@
+交车之前　北京老城街景与车辆版
+2026 年 12 月 14 日 · PC 离线试玩
+
+从哪里开始
+
+解压完整目录，用开启硬件加速的 Chrome 或 Edge 打开 index.html。
+点“进入老城”开始第一章，按 E 接电话。主线和自由探索使用同一套街景和车辆。
+点“体验磁器口样段”可直接开到崇文门外大街。单独体验时沿用隔离进度，退出后可继续主线。
+原版本保存在另一个解压目录时，浏览器可能为新目录分配单独的本地存档。
+
+WASD 或方向键控制移动，Space 刹车，F 上下车，Shift 跑步，E 互动。
+C 切换驾驶舱、跟车视角或步行第一、第三视角。按住鼠标右键拖动观察四周。
+M 打开地图。点“附近门店”查看绿色圆点，点圆点或店名查看 OpenStreetMap 节点和日期。
+Esc 暂停，可回最近的任务检查点。车牌为游戏道具。
+
+这版的建模范围
+
+以北京老城约 64.2 平方公里的近似边界为基础。地图数据含 10,415 条道路要素、75,214 个建筑轮廓。
+范围内 2,062 个有高度标签，3,501 个按层数换算，3 个在数据中单独估绘，其余 69,648 个缺少高度标签或层数。
+对缺失高度的建筑用用途、尺度、周边已知楼高和手工估绘生成游戏体量。估算值仍可在地图点选查看。
+主线起点和磁器口沿路重点制作了 13 栋建筑，补了店面、槐树、交通标线、公交站、停放的车辆和路侧构件。
+其他街区按建筑轮廓分区生成，部分立面和屋顶会复用。路面宽度、具体门脸、树木与铺位仍待逐处实景核验。
+1,643 个门店和服务点来自所用地图快照，记录的编辑日期不代表当前营业状态。详建区域按邻近点位与楼体立面匹配部分店名，
+具体招牌、橱窗、室内陈设、外观、门牌与楼层未经逐店实勘。任务角色、对话和案件均为虚构，与现实机构和商家无关。
+目前可玩前两章和自由探索。第三至第五章、完整交通仿真、逐栋现状核验与普遍可进店的室内场景尚未完成。
+
+地图和模型来源
+
+道路、建筑及门店数据 © OpenStreetMap contributors，ODbL 1.0。北京快照日期为 2026-12-05。
+https://www.openstreetmap.org/copyright
+https://download.bbbike.org/osm/bbbike/Beijing/
+https://www.openstreetmap.org/node/10692223066
+地图数据以 city-data.js 和 shops.js 随包提供，采用本地米制投影、街区裁切和建筑轮廓去重。
+补充建筑轮廓来自 Overture Maps 2026-11-18.0。数据来源列于 city-data.js 的 supplementLicenses。
+https://docs.overturemaps.org/attribution/
+https://doi.org/10.5281/zenodo.8174931
+磁器口参考北京地图和 2021 年 4 月的历史街景。地图页底部可打开在线参考链接。
+
+主角车辆采用 Khronos glTF Sample Assets 的 Car Concept，作者 Eric Chadwick。
+© 2024 Darmstadt Graphics Group GmbH，Creative Commons Attribution 4.0 International。
+在游戏运行时调整车漆、玻璃、车牌、仪表、灯组、反射和车轮，提供跟车与驾驶舱相机。
+原始文件中的 Khronos 和 3D Commerce 标志相关权益归 Khronos Group 所有。
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/LICENSES/LicenseRef-LegalMark-Khronos.txt
+天空与沥青材质来自 Poly Haven（CC0）。天空和光照为游戏渲染用的环境参考。
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/license
+渲染引擎 Three.js，随包附有 MIT 许可证。沿街窗面、玻璃橱窗、灰砖院墙与树枝素材由内置 ImageGen 生成。
+生成提示词及材质名见“材质来源.txt”。
+
+用户实景资料
+
+按 M，选择“载入实景模型”，可导入带内嵌贴图的 GLB 和定位 JSON。模型只在当前会话加载。
+定位文件需含 schema=1、crs=EPSG:4326、modelUnits=m、source、captured（YYYY-MM-DD）、
+groundY（当地路面基准）、bounds（西、南、东、北，以经纬度表示）和至少三个非共线定位点 points。
+每个定位点用 modelXZ（GLB 根坐标系水平 X/Z，米）和 lonLat（经度、纬度）。
+GLB 的 Y 轴向上，头两个控制点相隔至少 12 米，第三个点离这条线至少 5 米，最大配准残差不超过 2 米。

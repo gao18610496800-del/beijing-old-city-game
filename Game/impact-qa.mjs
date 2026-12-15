@@ -1,0 +1,60 @@
+import {chromium} from 'playwright';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu']});
+const p=await browser.newPage({offline:true,viewport:{width:1366,height:768}});
+const errors=[];
+p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
+p.setDefaultTimeout(18000);
+const shot=name=>p.screenshot({path:resolve('shots/impact-'+name+'.jpg'),quality:96,type:'jpeg'});
+const state=()=>p.evaluate(()=>inspectGame());
+const key='beijing-old-city-campaign-v3';
+const press=k=>p.keyboard.press(k);
+try {
+ await p.addInitScript(k=>{
+   if(localStorage.getItem(k))return;
+   const s={x:1382.4,z:1854,mode:1,angle:Math.PI,carX:1382.4,carZ:1854,carAngle:Math.PI,carY:0,speed:0,step:'yard',evidence:'receipt',role:{model:'m1',name:'程远'}};
+   localStorage.setItem(k,JSON.stringify({state:s,checkpoint:s}));
+ },key);
+ await p.goto(pathToFileURL(resolve(process.argv[2]||'five/index.html')).href+'?diagnostics');
+ await p.click('#start');
+ await shot('before');
+ await p.keyboard.down('w');
+ await p.waitForFunction(()=>inspectGame().traffic.impacts.some(a=>a.mission),null,{timeout:5000});
+ await p.keyboard.up('w');await p.keyboard.down('Space');
+ await p.waitForTimeout(740);await p.keyboard.up('Space');
+ const hit=await state();
+ console.log('contact',hit.state.z,hit.traffic.impacts);
+ assert.equal(hit.state.street.crashes,1);
+ assert.ok(hit.traffic.impacts.some(a=>a.mission&&a.down));
+ await shot('down');
+ await press('f');
+ await p.waitForFunction(()=>!inspectGame().traffic.impacts.some(a=>a.mission&&a.down&&!a.returning));
+ await p.waitForSelector('#act');
+ await press('e');await p.click('#choices button:first-child');
+ assert.equal((await state()).state.step,'shop');
+ await p.reload();await p.click('#start');
+ const after=await state();
+ assert.equal(after.state.street.crashes,1);
+ assert.equal(after.state.step,'shop');
+ console.log('PASS contact, recovery, dialogue and save');
+ await p.addInitScript(k=>{
+   const s={x:1381.85,z:1665,mode:1,angle:Math.PI-.03,carX:1381.85,carZ:1665,carAngle:Math.PI-.03,carY:0,speed:0,step:'receipt',role:{model:'m1',name:'程远'}};
+   localStorage.setItem(k,JSON.stringify({state:s,checkpoint:s}));
+ },key);
+ await p.reload();await p.click('#start');
+ await p.keyboard.down('w');
+ await p.waitForFunction(()=>inspectGame().traffic.impacts.some(a=>!a.mission),null,{timeout:6700});
+ await p.keyboard.up('w');await p.keyboard.down('Space');
+ await p.waitForTimeout(770);await p.keyboard.up('Space');
+ const ordinary=await state();
+ assert.ok(ordinary.traffic.impacts.some(a=>!a.mission&&a.down));
+ console.log('PASS ordinary collision',ordinary.state.z,ordinary.traffic.impacts);
+ await shot('street');
+ assert.deepEqual(errors,[]);
+} catch(e) {
+ await shot('error');
+ console.log(await p.evaluate(()=>{const r=window.inspectGame?.();return [r?.state,r?.traffic?.impacts,r?.traffic?.people.filter(a=>Math.abs(a[1]-1382)<4)]}));
+ throw e;
+}finally{await browser.close()}

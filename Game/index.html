@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交车之前 · 北京老城</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main id="game" aria-label="交车之前">
+    <div id="view" aria-label="北京老城三维场景"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <section id="hud" hidden aria-label="驾驶与任务信息">
+      <header class="top">
+        <div class="place"><span class="mark" aria-hidden="true"></span><span id="road">北京老城</span></div>
+        <nav aria-label="游戏菜单">
+          <button type="button" id="street-walk" hidden>人行道视角</button>
+          <button type="button" id="street-exit" hidden>退出试驾</button>
+          <button type="button" id="open-quests">任务 <kbd>J</kbd></button>
+          <button type="button" id="open-map">地图 <kbd>M</kbd></button>
+          <button type="button" id="open-menu">暂停 <kbd>Esc</kbd></button>
+        </nav>
+      </header>
+      <aside class="objective">
+        <div class="objective-line"><i></i><span id="chapter"></span></div>
+        <h2 id="objective"></h2>
+        <span id="to-target"></span>
+        <button id="from-study" type="button" hidden>开始主线</button>
+      </aside>
+      <section class="instrument" aria-label="小地图和移动状态">
+        <button id="mini-button" type="button" aria-label="展开北京老城地图">
+          <canvas id="radar" width="224" height="150" aria-hidden="true"></canvas>
+          <span class="north">北</span>
+        </button>
+        <div class="speed"><strong id="speed">0</strong> <span id="unit">km/h</span></div>
+      </section>
+      <button id="act" type="button" class="interact" hidden></button>
+      <button id="meet" type="button" class="interact" hidden>和路人互动 <kbd>G</kbd></button>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="passenger-line" class="passenger-line" hidden></div>
+      <div class="hint" id="controls"></div>
+      <div class="edition" id="edition">北京老城 · 街景估绘，人车模拟</div>
+    </section>
+
+    <section id="intro" class="overlay splash" aria-label="开始游戏">
+      <div class="intro-text">
+        <p class="setting"><span></span> 北京老城</p>
+        <h1>交车之前</h1>
+        <p class="tagline">三天前你亲手拖去报废的车，今天从你身边开了过去。</p>
+        <p id="load-status" role="status">正在装载街道和建筑……</p>
+        <div class="intro-actions">
+          <button id="start" class="primary" type="button" disabled>创建角色，开始主线</button>
+          <button id="crash-start" type="button" disabled>车辆碰撞试驾</button>
+          <button id="people-start" type="button" disabled>街头互动 · 步行</button>
+          <button id="merge-start" type="button" disabled>主辅路试驾 · 珠市口</button>
+          <button id="street-start" type="button" disabled>自由试驾 · 磁器口</button>
+          <button id="passenger-start" type="button" disabled>第三章 · 副驾预览</button>
+          <button id="restart" class="quiet" type="button" hidden>新建角色</button>
+        </div>
+        <p class="intro-note">下车走近路人，按 G 互动。人车由游戏模拟，部分楼高为估算。门店点位来自 OpenStreetMap，门面为近似还原。</p>
+      </div>
+    </section>
+    <section id="creator" class="overlay creator" aria-label="创建角色" hidden>
+      <form id="role-form" class="role-form">
+        <h2 id="role-title">创建角色</h2>
+        <p id="role-note">从珠市口东大街出发，查清那辆报废车的去向。</p>
+        <nav class="editor-tabs" aria-label="角色设置">
+          <button type="button" data-editor="identity" aria-pressed="true">人物</button>
+          <button type="button" data-editor="face" aria-pressed="false">捏脸</button>
+          <button type="button" data-editor="outfit" aria-pressed="false">换装</button>
+        </nav>
+        <div class="editor-scroll">
+        <div id="identity-pane">
+        <label for="role-name">角色姓名</label>
+        <input id="role-name" required maxlength="10" autocomplete="off" placeholder="输入姓名" value="陈默">
+        <fieldset>
+          <legend>性别</legend>
+          <div class="selector"><button type="button" data-sex="m" aria-pressed="true">男</button>
+          <button type="button" data-sex="f" aria-pressed="false">女</button></div>
+        </fieldset>
+        <fieldset>
+          <legend>基础外观</legend>
+          <div class="selector"><button type="button" data-style="1" aria-pressed="true">红色夹克</button>
+          <button type="button" data-style="2" aria-pressed="false">深色外套</button>
+          <button type="button" data-style="3" aria-pressed="false"></button>
+          <button type="button" data-style="4" aria-pressed="false"></button></div>
+        </fieldset>
+        </div>
+        <div id="face-pane" hidden>
+          <div id="regions" class="editor-tabs"></div>
+          <div id="sculpt"></div>
+          <button id="face-reset" class="text-link" type="button">还原脸型</button>
+        </div>
+        <div id="outfit-pane" hidden>
+          <div id="garments"></div>
+          <button id="clothes-reset" class="text-link" type="button">恢复原装</button>
+        </div>
+        </div>
+        <p id="role-error" role="alert" hidden></p>
+        <div class="options">
+          <button class="primary" id="role-accept" type="submit">进入第一章</button>
+          <button type="button" id="role-cancel">返回</button>
+        </div>
+      </form>
+      <div id="turn-zone" aria-label="拖动旋转角色"><button id="turn" type="button">转身查看</button></div>
+    </section>
+    <section id="quest-panel" class="overlay dialog" role="dialog" aria-modal="true" aria-labelledby="quest-heading" hidden>
+      <div class="dialog-content quest-content">
+        <h2 id="quest-heading">主线任务</h2>
+        <p id="quest-info"></p>
+        <ol id="quest-steps"></ol>
+        <div class="options"><button id="quest-go" class="primary" type="button">查看目标</button>
+          <button id="quest-close" type="button">返回游戏 <kbd>J</kbd></button></div>
+      </div>
+    </section>
+
+    <section id="dialogue" class="overlay dialog" role="dialog" aria-modal="true" aria-labelledby="speaker" hidden>
+      <div class="dialog-content">
+        <div class="dialog-caption" id="dialog-location"></div>
+        <h2 id="speaker"></h2>
+        <div id="lines"></div>
+        <div id="dialog-hint" role="status"></div>
+        <div class="options" id="choices"></div>
+      </div>
+    </section>
+
+    <section id="map-panel" class="overlay map-panel" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+      <header>
+        <div><h2 id="map-title">北京老城</h2><p>以明清护城河走向为参考的试玩边界</p></div>
+        <nav class="map-actions"><button id="shops-near-me" type="button">附近门店</button>
+          <button id="open-survey" type="button">载入实景模型</button>
+          <button id="close-map" type="button">回到街上 <kbd>M</kbd></button></nav>
+      </header>
+      <div class="map-body">
+        <canvas id="whole-map" aria-label="北京老城现状道路与建筑地图"></canvas>
+        <div class="map-zoom"><button id="zoom-in" aria-label="放大地图">+</button><button id="zoom-out" aria-label="缩小地图">−</button><button id="map-reset">全图</button></div>
+      </div>
+      <footer class="map-footer">
+        <div id="street-references" class="street-references" hidden>
+          <span id="reference-label"></span>
+          <a id="reference-tilt" target="_blank" rel="noopener noreferrer">百度 3D</a>
+          <a id="reference-photo" target="_blank" rel="noopener noreferrer">百度街景 · 2021 年 4 月</a>
+        </div>
+        <div id="inspect">滚轮缩放，拖动浏览。放大后可点建筑查看高度来源。</div>
+        <div class="legend">
+          <span><i class="dot known"></i> 有高度依据</span>
+          <span><i class="dot estimated"></i> 街景估高</span>
+          <span><i class="dot unknown"></i> 场景估高</span>
+          <span><i class="dot destination"></i> 任务位置</span>
+        </div>
+        <div id="data-note"></div>
+      </footer>
+    </section>
+
+    <section id="survey" class="overlay dialog" role="dialog" aria-modal="true" aria-labelledby="survey-title" hidden>
+      <form class="dialog-content" id="survey-form">
+        <h2 id="survey-title">载入实景模型</h2>
+        <p>将带贴图的实景 GLB 和定位文件载入当前游戏，检查位置、比例和方向。</p>
+        <label for="survey-model">实景模型（GLB）</label>
+        <input id="survey-model" type="file" accept=".glb" required>
+        <label for="survey-json">定位文件（JSON）</label>
+        <input id="survey-json" type="file" accept=".json,application/json" required>
+        <p id="survey-status" role="status"></p>
+        <div class="options">
+          <button id="survey-import" class="primary" type="submit">载入到北京老城</button>
+          <button id="survey-close" type="button">关闭</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="pause" class="overlay dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="dialog-content pause-content">
+        <h2 id="pause-title">游戏已暂停</h2>
+          <p id="condition"></p>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 / 驾驶　<kbd>E</kbd> 互动　<kbd>F</kbd> 上下车</p>
+        <p><kbd>Space</kbd> 刹车　<kbd>Shift</kbd> 跑步　鼠标右键拖动看街景</p>
+        <div class="options">
+          <button class="primary" id="resume">继续游戏</button>
+            <button id="repair" type="button">修复车身</button>
+            <button id="assist" type="button">跟车辅助制动　关</button>
+          <button id="change-look" type="button">捏脸与换装</button>
+          <button id="pause-home" type="button">存档并回首页</button>
+          <button id="recover">返回最近的任务检查点</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="city-data.js"></script>
+  <script src="materials.js"></script>
+  <script src="shops.js"></script>
+  <script src="car.js"></script>
+  <script src="cast.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

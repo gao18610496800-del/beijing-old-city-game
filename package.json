@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0"
+  },
+  "scripts": {
+    "build": "node Game/build.mjs",
+    "test": "npm run build && cd Game && node contact-test.mjs && node traffic-test.mjs"
+  }
+}
